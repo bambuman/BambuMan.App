@@ -13,7 +13,7 @@ namespace BambuMan.Shared.Matcher
     /// </summary>
     public static class FilamentMatchOverrides
     {
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         public static FilamentOverrideSet Internal { get; } = new()
         {
