@@ -13,7 +13,7 @@ namespace BambuMan.Shared.Matcher
     /// </summary>
     public static class FilamentMatchOverrides
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         public static FilamentOverrideSet Internal { get; } = new()
         {
@@ -118,6 +118,12 @@ namespace BambuMan.Shared.Matcher
                 new(new(MaterialVariantIdentifier: "A09-K0"), "bambulab_pla_toughblack_1000_175_n"),
                 new(new(MaterialVariantIdentifier: "A00-M3"), "bambulab_pla_pinkcitrus_1000_175_n"),
                 new(new(MaterialVariantIdentifier: "G00-Y4"), "bambulab_pla_gold_1000_175_n"),
+                new(new(MaterialVariantIdentifier: "G01-P1"), "bambulab_petg_translucentpink_1000_175_n"),
+                new(new(MaterialVariantIdentifier: "A20-K00"), "bambulab_pla_palettemagenta_1000_175_n"),
+                new(new(MaterialVariantIdentifier: "A20-W00"), "bambulab_pla_palettewhite_1000_175_n"),
+                new(new(MaterialVariantIdentifier: "B00-B0"), "bambulab_abs_blue_1000_175_n"),
+                new(new(MaterialVariantIdentifier: "A01-Y2"), "bambulab_pla_mattelemonyellow_1000_175_n"),
+                new(new(MaterialVariantIdentifier: "A00-Y4"), "bambulab_pla_gold_1000_175_n"),
 
                 new(new(DetailedFilamentType: "PLA Basic", Color: "84754E"), "bambulab_pla_bronze_1000_175_n")
             ],
