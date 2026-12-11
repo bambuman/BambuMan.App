@@ -127,6 +127,21 @@ namespace BambuMan.Shared.Test.Bambuddy
             Assert.Equal(direction.ToString(), display.Rows.Single(x => x.Label == "Colour type").Value);
         }
 
+        [Fact(DisplayName = "A short or missing block is rejected with a clear message instead of a slicing error")]
+        public void ParseData_RejectsIncompleteBlocks()
+        {
+            // Issue #39: a reader that failed to authenticate handed ParseData a 1-byte block, which threw
+            // ArgumentOutOfRangeException deep inside a range slice.
+            var blocks = Enumerable.Range(0, 20).Select(_ => new byte[16]).ToArray();
+            blocks[5] = [0x10];
+            blocks[9] = null!;
+
+            var info = new BambuFilamentInfo([0x01, 0x02, 0x03, 0x04]);
+            var e = Assert.Throws<ArgumentException>(() => info.ParseData(blocks, [], fullRead: false));
+
+            Assert.StartsWith("Tag data incomplete: block 5, 9 missing or not 16 bytes", e.Message);
+        }
+
         [Fact(DisplayName = "The tag's second colour is byte-reversed, not hex-string-reversed")]
         public void ParseData_ReadsSecondColorInTheRightByteOrder()
         {

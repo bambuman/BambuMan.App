@@ -5,7 +5,6 @@ using BambuMan.Shared.Models;
 using Newtonsoft.Json;
 using PCSC;
 using PCSC.Exceptions;
-using PCSC.Iso7816;
 using PCSC.Monitoring;
 using System.Diagnostics;
 using LogLevel = BambuMan.Shared.Enums.LogLevel;
@@ -164,13 +163,9 @@ public class NfcReader
             {
                 var start = DateTime.Now;
 
-                var uidData = SendCmd("Get card UID:", reader, [0xff, 0xCA, 0x00, 0x00, 0x00]);
+                var card = new PcscMifareClassic(reader, ShowApduCommands ? message => OnLogMessage?.Invoke(LogLevel.Debug, message) : null);
 
-                if (uidData == null)
-                {
-                    OnLogMessage?.Invoke(LogLevel.Error, "Can't get UID");
-                    return;
-                }
+                var uidData = card.GetUid();
 
                 var bambuTagInfo = new BambuFilamentInfo(uidData);
 
@@ -196,12 +191,11 @@ public class NfcReader
                 {
                     var blockNum = i * 4;
 
-                    SendCmd("Load Key: ", reader, new byte[] { 0xFF, 0x82, 0x00, 0x00, 0x06 }.Concat(aKeys[i]).ToArray());
-                    SendCmd("Authenticate: ", reader, [0xFF, 0x86, 0x00, 0x00, 0x05, 0x01, 0x00, (byte)blockNum, 0x60, 0x00]);
+                    card.Authenticate(blockNum, aKeys[i]);
 
                     for (var ii = 0; ii < (FullTagScanAndUpload ? 4 : 3); ii++)
                     {
-                        blockData[blockNum] = SendCmd("Read Binary: ", reader, [0xFF, 0xB0, 0x00, (byte)blockNum, 0x10]) ?? [16];
+                        blockData[blockNum] = card.ReadBlock(blockNum);
                         blockNum++;
                     }
                 }
@@ -256,27 +250,15 @@ public class NfcReader
         {
             //ignore
         }
+        catch (PcscMifareException e)
+        {
+            // Usually a reader that handles MIFARE keys differently: the APDU log shows which step it refused.
+            OnLogMessage?.Invoke(LogLevel.Error, $"Can't read the tag on '{args.ReaderName}': {e.Message}.{(ShowApduCommands ? "" : " Enable 'Show APDU commands' to see the reader's responses.")}");
+        }
         catch (Exception e)
         {
             OnLogMessage?.Invoke(LogLevel.Error, "Error getting pcsc card information: " + e);
         }
-    }
-
-    private byte[]? SendCmd(string info, ICardReader reader, byte[] command)
-    {
-        if (ShowApduCommands) Console.WriteLine($"{info} cmd: {BitConverter.ToString(command).Replace("-", " ")}");
-
-        var receiveBuffer = new byte[256];
-
-        var bytesReceived = reader.Transmit(SCardPCI.GetPci(reader.Protocol), command, command.Length, new SCardPCI(), receiveBuffer, receiveBuffer.Length);
-
-        var responseApdu = new ResponseApdu(receiveBuffer, bytesReceived, IsoCase.Case2Short, reader.Protocol);
-
-        var data = responseApdu.HasData ? responseApdu.GetData() : null;
-
-        if (ShowApduCommands) OnLogMessage?.Invoke(LogLevel.Debug, $"{info} res: {responseApdu.SW1:X2}{responseApdu.SW2:X2}{(responseApdu.HasData ? $", Data: {BitConverter.ToString(data ?? []).Replace("-", "")}" : "")}");
-
-        return data;
     }
 
 }

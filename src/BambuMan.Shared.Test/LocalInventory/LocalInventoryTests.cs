@@ -303,7 +303,7 @@ namespace BambuMan.Shared.Test.LocalInventory
             var row = ExportRow(new LocalSpool { Info = Tag(SampleTags.PlaWood), Name = "Classic Birch", Manufacturer = "Bambu Lab", Price = 25m, Location = "Shelf A" });
 
             Assert.Equal("PLA", row["material"]);
-            Assert.Equal("Bambu", row["brand"]);
+            Assert.Equal("Bambu Lab", row["brand"]);
             Assert.Equal("Wood", row["subtype"]);
             Assert.Equal("wood", row["effect_type"]);
             Assert.Equal("Classic Birch", row["color_name"]);

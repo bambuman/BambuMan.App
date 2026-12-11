@@ -248,7 +248,7 @@ namespace BambuMan.Shared.Managers
                     var derived = DeriveFilament(currentInfo);
                     material = new Option<string?>(derived.material);
                     subtype = new Option<string?>(derived.subtype); // null clears subtype (correct for ASA)
-                    brand = new Option<string?>("Bambu");
+                    brand = new Option<string?>(Brand);
                     if (derived.slicerFilament != null)
                     {
                         slicerFilament = new Option<string?>(derived.slicerFilament);
@@ -424,6 +424,9 @@ namespace BambuMan.Shared.Managers
         /// <summary>Empty spool weight (g) Bambuddy is given for a Bambu spool.</summary>
         public const int CoreWeight = 250;
 
+        /// <summary>Brand Bambuddy gives Bambu filaments: its own AMS tray import (<c>create_spool_from_tray</c>) and catalog use "Bambu Lab".</summary>
+        public const string Brand = "Bambu Lab";
+
         /// <summary>Filament weight (g) printed on the label; a tag without one is taken as a 1 kg spool.</summary>
         public static int LabelWeight(BambuFilamentInfo info) => info.SpoolWeight ?? 1000;
 
@@ -442,7 +445,7 @@ namespace BambuMan.Shared.Managers
                 subtype: new Option<string?>(subtype),
                 colorName: new Option<string?>(matched?.Name ?? info.Color),
                 rgba: new Option<string?>(info.Color),
-                brand: new Option<string?>("Bambu"), // Bambuddy's brand for Bambu filaments is "Bambu" (matches its slicer presets)
+                brand: new Option<string?>(Brand),
                 labelWeight: new Option<int?>(labelWeight),
                 coreWeight: new Option<int?>(CoreWeight),
                 slicerFilament: new Option<string?>(slicerFilament),
@@ -460,7 +463,7 @@ namespace BambuMan.Shared.Managers
         /// <c>create_spool_from_tray</c>: material = filament type; subtype = the detailed type minus the material
         /// prefix ("PLA Wood" → "Wood"; "ASA" → none); slicer_filament = the Bambu filament code, which is the tag's
         /// unique material id with a leading 'G' ("FA16" → "GFA16" = Bambu PLA Wood). Setting slicer_filament on
-        /// create stops Bambuddy's edit form demanding a preset (and keeps our brand instead of it forcing "Bambu").
+        /// create stops Bambuddy's edit form demanding a preset.
         /// </summary>
         public static (string material, string? subtype, string? slicerFilament, string? slicerFilamentName) DeriveFilament(BambuFilamentInfo info)
         {

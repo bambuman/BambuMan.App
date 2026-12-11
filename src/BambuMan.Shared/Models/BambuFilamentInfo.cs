@@ -8,6 +8,9 @@ namespace BambuMan.Shared.Models;
 
 public class BambuFilamentInfo : ITagInfo
 {
+    /// <summary>Blocks <see cref="ParseData(byte[][], byte[][], bool, bool)"/> reads: the data blocks of sectors 0-4.</summary>
+    private static readonly int[] DataBlocks = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16];
+
     public BambuFilamentInfo() { }
 
     public BambuFilamentInfo(byte[] identifier)
@@ -187,6 +190,10 @@ public class BambuFilamentInfo : ITagInfo
 
     public void ParseData(byte[][] blockData, byte[][] keys, bool fillSerial = false, bool fullRead = true)
     {
+        var invalidBlocks = DataBlocks.Where(x => x >= blockData.Length || blockData[x] is not { Length: 16 }).ToArray();
+
+        if (invalidBlocks.Length > 0) throw new ArgumentException($"Tag data incomplete: block {string.Join(", ", invalidBlocks)} missing or not 16 bytes", nameof(blockData));
+
         if (fullRead)
         {
             BlockData = blockData.SelectMany(x => x).ToArray();
