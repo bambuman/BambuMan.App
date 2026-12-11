@@ -106,7 +106,7 @@ namespace BambuMan.Shared.Services
             {
                 // Same values a direct scan into Bambuddy produces — see BambuddyManager.BuildSpoolCreate.
                 ["material"] = material,
-                ["brand"] = "Bambu",
+                ["brand"] = BambuddyManager.Brand,
                 ["subtype"] = subtype,
                 ["color_name"] = spool.Name ?? info.Color,
                 ["rgba"] = rgba,

@@ -22,7 +22,7 @@ namespace BambuMan.Shared.Test.Bambuddy
             Assert.Equal("Bambu ABS", create.SlicerFilamentName);
             Assert.Equal("FFFFFFFF", create.Rgba);
             Assert.Equal("FFFFFFFF", create.ColorName);
-            Assert.Equal("Bambu", create.Brand);
+            Assert.Equal("Bambu Lab", create.Brand);
             Assert.Equal(1000, create.LabelWeight);
             Assert.Equal(250, create.CoreWeight);
             Assert.Equal(240, create.NozzleTempMin);
